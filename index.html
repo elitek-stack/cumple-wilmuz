@@ -2,7 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2B211B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Feliz cumpleaños, Wilmar</title>
 <meta name="claude:search" content="Tarjeta de cumpleaños digital e interactiva. Se toca un sobre lacrado para abrirlo, la tarjeta sale con pétalos cayendo, y se rasca una franja dorada para descubrir un regalo de spa con su mapa de ruta animado y un botón para reservar. Estilo elegante café espresso y crema, como una e-card o tarjeta de regalo animada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,7 +14,7 @@
 <style>
 :root{color-scheme:dark;--bg:#2B211B;--esp:#3E3128;--cream:#F4ECE0;--sand:#EADFCD;--gold:#C9A878;--ink:#3A2C22;--mute:#5E4A3A;--tag:#8A6A48}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{min-height:100%;background:#2B211B}
 body{margin:0;background:radial-gradient(ellipse at 50% 30%,#4A3A2E 0%,var(--bg) 70%);color:var(--cream);font:16px/1.5 Jost,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -26,7 +30,8 @@ button{font:inherit;cursor:pointer}
 #petals{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
 .petal{position:absolute;top:-30px;width:14px;height:18px;border-radius:70% 0 70% 0;background:var(--gold);opacity:.75;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
-main{min-height:100%;display:grid;place-items:center;padding:28px 16px 48px}
+main{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:max(28px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(48px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+body:fullscreen,html:fullscreen{overflow-y:auto}
 </style>
 <div id="petals" aria-hidden="true"></div>
 <main>
@@ -86,10 +91,9 @@ main{min-height:100%;display:grid;place-items:center;padding:28px 16px 48px}
 .scr .t{font:500 clamp(40px,11vw,56px)/1.05 'Cormorant Garamond',serif;margin:0;padding:10px 4px}
 #sc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .6s}
 .sch{font-size:14px;color:var(--tag);margin:0 0 6px}
-#rev{border:0;background:none;color:var(--tag);text-decoration:underline;padding:8px 0;min-height:44px;font-size:14px}
 .after{opacity:.15;transition:opacity .8s}
 #gift.done .after{opacity:1}
-#gift.done .sch,#gift.done #rev{display:none}
+#gift.done .sch{display:none}
 .desc{color:var(--mute);margin:6px 0 18px;font-size:17px}
 .inc{list-style:none;padding:0;margin:8px 0 20px}
 .inc li{display:flex;align-items:center;gap:14px;padding:6px 0;font-size:17px}
@@ -101,7 +105,6 @@ main{min-height:100%;display:grid;place-items:center;padding:28px 16px 48px}
 <p class="tag">Tu regalo · AUA Spa</p>
 <div class="scr"><p class="t">The AUA Escape</p><canvas id="sc" aria-hidden="true"></canvas></div>
 <p class="sch">Rasca la franja dorada con el dedo</p>
-<button id="rev">Prefiero verlo sin rascar</button>
 <div class="after">
 <p class="desc">Relajación profunda, cuidado facial y un rato para desconectarte de todo.</p>
 <p class="tag">Incluye</p>
@@ -187,7 +190,13 @@ function showCard(fast){
   card.classList.add('show');
   if(fast)card.querySelectorAll('.in').forEach(e=>e.style.animationDelay='0s');
 }
+function full(){
+  const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;
+  if(!f||document.fullscreenElement||document.webkitFullscreenElement)return;
+  try{const r=f.call(d,{navigationUI:'hide'});r&&r.catch&&r.catch(()=>{})}catch(e){}
+}
 function openEnv(){
+  full();
   if(env.classList.contains('open'))return;
   env.classList.add('open');
   st.step=1;save();
@@ -237,7 +246,6 @@ function showGift(){
   requestAnimationFrame(()=>{paint();gift.scrollIntoView({behavior:still?'auto':'smooth',block:'start'})});
 }
 $('toGift').addEventListener('click',showGift);
-$('rev').addEventListener('click',reveal);
 $('again').addEventListener('click',()=>{
   st={step:0};save();location.reload();
 });
