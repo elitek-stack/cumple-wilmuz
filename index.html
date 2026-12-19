@@ -100,6 +100,17 @@ body:fullscreen,html:fullscreen{overflow-y:auto}
 .inc li::before{content:"";width:24px;height:1px;background:var(--tag);flex:none}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid #D8C7AE;padding-top:18px}
 .facts b{display:block;font:600 24px/1.2 'Cormorant Garamond',serif;margin-top:4px}
+.about{margin:0 0 20px;border:1px solid #D8C7AE;border-radius:6px;background:#EFE5D5}
+.about summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 16px;cursor:pointer;font-weight:500;color:var(--ink)}
+.about summary::-webkit-details-marker{display:none}
+.about summary::after{content:"+";font:400 26px/1 'Cormorant Garamond',serif;color:var(--tag);transition:transform .3s}
+.about[open] summary::after{transform:rotate(45deg)}
+.about .body{padding:0 16px 16px;color:var(--mute);font-size:16px;animation:fade .5s ease}
+.about .body p{margin:0 0 10px}
+.about ul{list-style:none;padding:0;margin:12px 0}
+.about li{display:flex;gap:10px;padding:5px 0;color:var(--ink)}
+.about li b{flex:none;width:8.6em;font-weight:500;color:var(--tag);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding-top:2px}
+.about a{color:var(--ink)}
 </style>
 <div id="gift">
 <p class="tag">Tu regalo · AUA Spa</p>
@@ -107,6 +118,19 @@ body:fullscreen,html:fullscreen{overflow-y:auto}
 <p class="sch">Rasca la franja dorada con el dedo</p>
 <div class="after">
 <p class="desc">Relajación profunda, cuidado facial y un rato para desconectarte de todo.</p>
+<details class="about">
+<summary>¿Qué es AUA Spa?</summary>
+<div class="body">
+<p>AUA es un spa de belleza y bienestar en Evaristo Morales. Es un lugar tranquilo y elegante, hecho para salir del ritmo del día a día y dedicarte un rato a ti.</p>
+<p>Trabajan con especialistas certificados y hacen masajes, faciales y tratamientos corporales, además de experiencias para parejas y celebraciones.</p>
+<ul>
+<li><b>Experiencia</b><span>Más de 7 años</span></li>
+<li><b>En Google</b><span>4.9 de calificación, con más de 125 reseñas</span></li>
+<li><b>Dónde</b><span>Paseo de los Locutores esquina Bohechio, Evaristo Morales</span></li>
+</ul>
+<p style="margin:0"><a href="https://www.aua.com.do" target="_blank" rel="noopener">aua.com.do</a> · <a href="https://www.instagram.com/aua.spa/" target="_blank" rel="noopener">@aua.spa</a></p>
+</div>
+</details>
 <p class="tag">Incluye</p>
 <ul class="inc"><li>Masaje relajante extendido</li><li>Facial hidratante personalizado</li><li>Té relajante</li></ul>
 <div class="facts">
@@ -243,7 +267,13 @@ addEventListener('pointerup',()=>{down=false;last=null});
 function showGift(){
   gift.classList.add('show');$('toGift').style.display='none';
   st.step=Math.max(st.step,2);save();
-  requestAnimationFrame(()=>{paint();gift.scrollIntoView({behavior:still?'auto':'smooth',block:'start'})});
+  requestAnimationFrame(()=>{paint();toTop(still?'auto':'smooth')});
+  gift.addEventListener('animationend',()=>{paint();toTop('auto')},{once:true});
+}
+function toTop(how){
+  const y=gift.getBoundingClientRect().top+scrollY-24;
+  const sc=document.scrollingElement||document.documentElement;
+  sc.scrollTo({top:Math.max(0,y),behavior:how});
 }
 $('toGift').addEventListener('click',showGift);
 $('again').addEventListener('click',()=>{
